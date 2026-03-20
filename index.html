@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundación ViDa — Encuesta Pacientes Oncológicos Chile 2023</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --bg2: #0f1628;
+    --card: #141e35;
+    --card2: #192240;
+    --accent: #e84b6a;
+    --accent2: #f4875e;
+    --teal: #2ec4b6;
+    --gold: #f5c842;
+    --text: #e8eaf2;
+    --muted: #7a8aaa;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(232, 75, 106, 0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1525 0%, #12203d 60%, #1a0d1f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,75,106,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 30%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(46,196,182,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(232,75,106,0.12);
+    border: 1px solid rgba(232,75,106,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .header-badge::before { content: '●'; font-size: 8px; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.1;
+    color: #fff;
+    max-width: 700px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+  .header-meta strong { color: var(--text); }
+
+  /* KPI STRIP */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .kpi {
+    background: var(--bg2);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .kpi:hover { background: var(--card); }
+  .kpi-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: #fff;
+    line-height: 1;
+  }
+  .kpi-val span { color: var(--accent); font-size: 24px; }
+  .kpi-label { color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi-sub { color: var(--teal); font-size: 11px; margin-top: 2px; }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    padding: 0 40px;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 16px 22px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN CONTENT */
+  .main { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 20px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .col-full { grid-column: 1 / -1; }
+  @media (max-width: 900px) {
+    .grid-2,.grid-3,.grid-1-2,.grid-2-1 { grid-template-columns: 1fr; }
+    .main { padding: 20px 16px; }
+    header { padding: 32px 16px; }
+    .nav-tabs { padding: 0 16px; }
+    .kpi { padding: 18px 20px; }
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.13); }
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-teal { border-left: 3px solid var(--teal); }
+  .card-gold { border-left: 3px solid var(--gold); }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title-icon { font-size: 14px; }
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap-sm { position: relative; height: 180px; }
+  .chart-wrap-lg { position: relative; height: 320px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #fff;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 20px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* INSIGHT BOXES */
+  .insight {
+    background: rgba(232,75,106,0.07);
+    border: 1px solid rgba(232,75,106,0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c9d0e2;
+    margin-bottom: 10px;
+  }
+  .insight strong { color: var(--accent); }
+  .insight.teal { background: rgba(46,196,182,0.07); border-color: rgba(46,196,182,0.2); }
+  .insight.teal strong { color: var(--teal); }
+  .insight.gold { background: rgba(245,200,66,0.07); border-color: rgba(245,200,66,0.2); }
+  .insight.gold strong { color: var(--gold); }
+
+  /* STAT BARS */
+  .stat-bar-group { display: flex; flex-direction: column; gap: 10px; }
+  .stat-bar-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-bar-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--text); }
+  .stat-bar-track { height: 6px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+
+  /* LIKERT TABLE */
+  .likert-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .likert-table th { color: var(--muted); font-weight: 500; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .likert-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .likert-table tr:last-child td { border-bottom: none; }
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .score-high { background: rgba(46,196,182,0.15); color: var(--teal); }
+  .score-mid { background: rgba(245,200,66,0.15); color: var(--gold); }
+  .score-low { background: rgba(232,75,106,0.15); color: var(--accent); }
+  .compare-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .cbar { height: 4px; border-radius: 2px; min-width: 2px; }
+  .cbar-p { background: var(--teal); }
+  .cbar-e { background: var(--accent); }
+
+  /* CLUSTER TAGS */
+  .cluster-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .cluster-tag {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .cluster-tag:hover { border-color: var(--accent); color: var(--accent); }
+  .cluster-tag .ct-count {
+    background: rgba(232,75,106,0.15);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* DIFF INDICATOR */
+  .diff-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 12px;
+  }
+  .diff-row:last-child { border-bottom: none; }
+  .diff-label { font-size: 12px; color: var(--text); flex: 1; }
+  .diff-chip {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .diff-sig { background: rgba(232,75,106,0.2); color: var(--accent); }
+  .diff-ok { background: rgba(46,196,182,0.15); color: var(--teal); }
+  .diff-border { background: rgba(245,200,66,0.15); color: var(--gold); }
+
+  /* SCROLL FADE IN */
+  .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s; }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  /* FOOTER NOTE */
+  .footnote { font-size: 11px; color: var(--muted); margin-top: 8px; font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Informe Encuesta Nov 2023</div>
+  <h1>Experiencia de <em>Pacientes Oncológicos</em><br>y Profesionales de la Salud en Chile</h1>
+  <div class="header-meta">
+    <span>🏛 <strong>Fundación ViDa</strong> — Lab. Transition for the Future, UDD</span>
+    <span>📅 <strong>24 noviembre 2023</strong> · Rev 0.9</span>
+    <span>✍️ <strong>Francisco Fuentes Oppliger</strong></span>
+    <span>🎯 Encuesta exploratoria · 42 preguntas</span>
+  </div>
+</header>
+
+<!-- KPI Strip -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-val">127<span>p</span></div>
+    <div class="kpi-label">Pacientes encuestados</div>
+    <div class="kpi-sub">Muestra representativa exploratoria</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">20<span>e</span></div>
+    <div class="kpi-label">Especialistas encuestados</div>
+    <div class="kpi-sub">Alta especialización ViDa</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">49.8</div>
+    <div class="kpi-label">Edad media (años)</div>
+    <div class="kpi-sub">Rango 19–80 · mediana 49</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">89<span>%</span></div>
+    <div class="kpi-label">Género femenino</div>
+    <div class="kpi-sub">114/127 respuestas</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">74<span>%</span></div>
+    <div class="kpi-label">Pertenece a FONASA</div>
+    <div class="kpi-sub">Consistente con datos nacionales</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">78<span>%</span></div>
+    <div class="kpi-label">Diagnóstico en &lt; 3 meses</div>
+    <div class="kpi-sub">desde primeras señales</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">5.53</div>
+    <div class="kpi-label">Nota proceso completo</div>
+    <div class="kpi-sub">Escala 1–7 · mediana 6</div>
+  </div>
+</div>
+
+<!-- Nav Tabs -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('perfil')">👤 Perfil Pacientes</button>
+  <button class="tab-btn" onclick="showTab('diagnostico')">🔬 Diagnóstico</button>
+  <button class="tab-btn" onclick="showTab('tratamiento')">💊 Tratamiento</button>
+  <button class="tab-btn" onclick="showTab('percepcion')">💬 Percepción</button>
+  <button class="tab-btn" onclick="showTab('comparativo')">⚖️ Pacientes vs Especialistas</button>
+  <button class="tab-btn" onclick="showTab('texto')">📝 Análisis Textual</button>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════ TAB: PERFIL ═══════════════ -->
+<div id="tab-perfil" class="tab-panel active">
+  <p class="section-title">Perfil sociodemográfico de los encuestados</p>
+
+  <div class="grid-3">
+    <div class="card card-accent fade-in">
+      <div class="card-title"><span class="card-title-icon">⚧</span>Género</div>
+      <div class="chart-wrap"><canvas id="chart-genero"></canvas></div>
+    </div>
+    <div class="card card-teal fade-in">
+      <div class="card-title"><span class="card-title-icon">🏥</span>Sistema de Salud</div>
+      <div class="chart-wrap"><canvas id="chart-salud"></canvas></div>
+    </div>
+    <div class="card card-gold fade-in">
+      <div class="card-title"><span class="card-title-icon">💼</span>Situación Laboral</div>
+      <div class="chart-wrap"><canvas id="chart-empleo"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title"><span class="card-title-icon">💰</span>Distribución de ingresos del hogar (CLP)</div>
+      <div class="chart-wrap-lg"><canvas id="chart-ingresos"></canvas></div>
+      <p class="footnote">Ingreso medio ponderado estimado: ~$1.004.770 CLP. Concentración en segmentos bajos-medios.</p>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title"><span class="card-title-icon">📍</span>Regiones con mayor representación</div>
+      <div class="chart-wrap-lg"><canvas id="chart-regiones"></canvas></div>
+      <p class="footnote">24 encuestados no especificaron región. 48 comunas diferentes mencionadas.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title"><span class="card-title-icon">🩺</span>Diagnóstico más frecuente (top 4)</div>
+      <div class="stat-bar-group" style="margin-top:8px">
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>Cáncer de mama</span><span style="color:var(--accent);font-weight:600">68</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:53.5%;background:var(--accent)"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>Mieloma Múltiple</span><span>14</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:11%;background:var(--teal)"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>GIST</span><span>14</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:11%;background:var(--gold)"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>Cáncer de tiroides</span><span>4</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:3.1%;background:#9b8fcf"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>Otros tipos</span><span>27</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:21.3%;background:#5a6a8a"></div></div>
+        </div>
+      </div>
+      <div class="insight" style="margin-top:16px">El <strong>cáncer de mama representa el 53.5%</strong> de los diagnósticos, consistente con la predominancia femenina de la muestra.</div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title"><span class="card-title-icon">📋</span>Cobertura de salud</div>
+      <div class="stat-bar-group" style="margin-top:8px">
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>Tiene cobertura GES</span><span style="color:var(--teal);font-weight:600">78.7%</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:78.7%;background:var(--teal)"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>No tiene GES</span><span>15%</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:15%;background:var(--accent)"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>No sabe si tiene GES</span><span>6.3%</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:6.3%;background:var(--muted)"></div></div>
+        </div>
+      </div>
+      <div style="margin-top: 20px">
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>No sabe si tiene DAC</span><span style="color:var(--gold);font-weight:600">57.5%</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:57.5%;background:var(--gold)"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>No tiene DAC</span><span>31.5%</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:31.5%;background:#5a6a8a"></div></div>
+        </div>
+        <div class="stat-bar-item">
+          <div class="stat-bar-header"><span>Sí tiene DAC</span><span>3.9%</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:3.9%;background:var(--teal)"></div></div>
+        </div>
+      </div>
+      <div class="insight gold" style="margin-top:16px">El <strong>57.5% no sabe si tiene cobertura DAC</strong>, evidenciando bajo conocimiento sobre esta protección.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: DIAGNÓSTICO ═══════════════ -->
+<div id="tab-diagnostico" class="tab-panel">
+  <p class="section-title">Proceso de diagnóstico</p>
+
+  <div class="grid-3">
+    <div class="card card-accent fade-in">
+      <div class="card-title">Anticipación del diagnóstico</div>
+      <div class="chart-wrap-sm"><canvas id="chart-anticipacion"></canvas></div>
+      <div class="insight" style="margin-top:12px;font-size:12px"><strong>86.6%</strong> afirma que fue inesperado</div>
+    </div>
+    <div class="card card-teal fade-in">
+      <div class="card-title">¿A dónde acudió primero?</div>
+      <div class="chart-wrap-sm"><canvas id="chart-primera-atencion"></canvas></div>
+      <div class="insight teal" style="margin-top:12px;font-size:12px"><strong>45.7%</strong> acudió a clínica privada</div>
+    </div>
+    <div class="card card-gold fade-in">
+      <div class="card-title">Etapa actual del tratamiento</div>
+      <div class="chart-wrap-sm"><canvas id="chart-etapa"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title">⏱ Tiempo hasta diagnóstico definitivo</div>
+      <div class="chart-wrap"><canvas id="chart-tiempo-dx"></canvas></div>
+      <div class="insight" style="margin-top:12px">El <strong>70.9%</strong> obtuvo diagnóstico en menos de 3 meses. Un 4.7% tardó más de 1 año.</div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">📌 Tiempo desde diagnóstico (antigüedad)</div>
+      <div class="chart-wrap"><canvas id="chart-antiguedad"></canvas></div>
+      <div class="insight" style="margin-top:12px"><strong>66%</strong> lleva más de 1 año desde su diagnóstico, dominando pacientes con experiencia prolongada.</div>
+    </div>
+  </div>
+
+  <div class="grid-1-2">
+    <div class="card fade-in">
+      <div class="card-title">🗺 Región donde se realizaron exámenes</div>
+      <div class="insight" style="margin-top:8px">Región Metropolitana concentra <strong>54</strong> de los exámenes.</div>
+      <div class="stat-bar-group" style="margin-top:16px">
+        <div class="stat-bar-item"><div class="stat-bar-header"><span>Metropolitana</span><span>54</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--accent)"></div></div></div>
+        <div class="stat-bar-item"><div class="stat-bar-header"><span>Valparaíso</span><span>15</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:27.8%;background:var(--teal)"></div></div></div>
+        <div class="stat-bar-item"><div class="stat-bar-header"><span>O'Higgins</span><span>10</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:18.5%;background:var(--gold)"></div></div></div>
+        <div class="stat-bar-item"><div class="stat-bar-header"><span>Otras regiones</span><span>24</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:44.4%;background:#5a6a8a"></div></div></div>
+        <div class="stat-bar-item"><div class="stat-bar-header"><span>No responde</span><span>24</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:44.4%;background:#2a3350"></div></div></div>
+      </div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">✅ Disponibilidad de exámenes</div>
+      <div class="grid-2" style="gap:12px;margin-top:4px">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">POR REGIÓN</div>
+          <div class="chart-wrap-sm"><canvas id="chart-examenes-region"></canvas></div>
+          <div class="insight" style="margin-top:8px;font-size:11px">Fuera de RM: <strong>42.2%</strong> sin exámenes disponibles</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">POR SISTEMA DE SALUD</div>
+          <div class="chart-wrap-sm"><canvas id="chart-examenes-sistema"></canvas></div>
+          <div class="insight teal" style="margin-top:8px;font-size:11px"><strong>63.8%</strong> sí tenía todos disponibles</div>
+        </div>
+      </div>
+      <div class="insight gold" style="margin-top:12px">En RM, el <strong>95.7%</strong> contó con todos los exámenes disponibles. Contrasta fuertemente con regiones.</div>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">📋 ¿Tuvo claridad sobre los pasos a seguir post-diagnóstico?</div>
+    <div class="grid-2">
+      <div class="chart-wrap-sm"><canvas id="chart-claridad"></canvas></div>
+      <div>
+        <div class="insight" style="margin-top:8px"><strong>72.2%</strong> de los pacientes afirmó tener claros los pasos tras el diagnóstico.</div>
+        <div class="insight" style="margin-top:8px">Sin embargo, <strong>los especialistas estiman que solo el 20%</strong> de los pacientes tiene claridad. Diferencia estadísticamente significativa (p=0.000013).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: TRATAMIENTO ═══════════════ -->
+<div id="tab-tratamiento" class="tab-panel">
+  <p class="section-title">Acceso y barreras al tratamiento</p>
+
+  <div class="grid-2">
+    <div class="card card-accent fade-in">
+      <div class="card-title">⏳ Tiempo diagnóstico → inicio tratamiento</div>
+      <div class="chart-wrap"><canvas id="chart-tiempo-tto"></canvas></div>
+      <div class="insight" style="margin-top:12px">El <strong>66.9%</strong> inició en &lt;3 meses. El GES para cáncer de mama exige inicio en 30 días.</div>
+    </div>
+    <div class="card card-teal fade-in">
+      <div class="card-title">🚧 Principal factor que influyó en el inicio</div>
+      <div class="chart-wrap"><canvas id="chart-factor-inicio"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title">🔩 Barreras para obtener tratamiento (selección múltiple)</div>
+      <div class="chart-wrap-lg"><canvas id="chart-barreras"></canvas></div>
+      <p class="footnote">114 pacientes reportaron 1 barrera; 10 reportaron 2; 3 reportaron 3.</p>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">📍 Dificultades por etapa del proceso</div>
+      <div class="chart-wrap-lg"><canvas id="chart-dificultades"></canvas></div>
+      <div class="insight" style="margin-top:12px">Pre-diagnóstico y tratamiento son las etapas más críticas para los pacientes.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-gold fade-in">
+      <div class="card-title">🔄 ¿Usó ambos sistemas (público y privado)?</div>
+      <div class="chart-wrap"><canvas id="chart-dual-sistema"></canvas></div>
+      <div class="insight gold" style="margin-top:12px"><strong>64.6%</strong> tuvo que navegar ambos sistemas durante su enfermedad.</div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">⭐ ¿Dónde sintió mejor atención?</div>
+      <div class="chart-wrap"><canvas id="chart-mejor-atencion"></canvas></div>
+      <div class="insight" style="margin-top:12px">De quienes usaron ambos: <strong>52.4%</strong> prefirió privado, <strong>31.7%</strong> no vio diferencia.</div>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">🏆 Dimensiones de mejor atención (selección múltiple · n=52)</div>
+    <div class="grid-2">
+      <div class="chart-wrap"><canvas id="chart-dim-atencion"></canvas></div>
+      <div style="padding-top: 8px">
+        <div class="insight">La <strong>rapidez de atención</strong> es el factor más valorado, mencionado por el 75% de quienes compararon sistemas.</div>
+        <div class="insight teal" style="margin-top:8px">La <strong>calidad de atención médica</strong> (44.2%) y la <strong>calidez general</strong> (34.6%) también destacan como diferenciadores.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: PERCEPCIÓN ═══════════════ -->
+<div id="tab-percepcion" class="tab-panel">
+  <p class="section-title">Percepciones sobre políticas públicas y dignidad</p>
+
+  <div class="grid-3">
+    <div class="card card-accent fade-in">
+      <div class="card-title">Políticas acordes a realidad socioecon.</div>
+      <div class="chart-wrap-sm"><canvas id="chart-pol1"></canvas></div>
+    </div>
+    <div class="card card-teal fade-in">
+      <div class="card-title">Políticas responden a necesidades</div>
+      <div class="chart-wrap-sm"><canvas id="chart-pol2"></canvas></div>
+    </div>
+    <div class="card card-gold fade-in">
+      <div class="card-title">Se siente marginado de decisiones</div>
+      <div class="chart-wrap-sm"><canvas id="chart-marginacion"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title">✋ ¿Los pacientes deben participar en políticas?</div>
+      <div class="chart-wrap"><canvas id="chart-participacion"></canvas></div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">💡 ¿Puede aportar ideas para mejorar el sistema?</div>
+      <div class="chart-wrap"><canvas id="chart-aportar"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-accent fade-in">
+      <div class="card-title">❤️ Empatía de equipos de salud</div>
+      <div class="chart-wrap"><canvas id="chart-empatia"></canvas></div>
+      <div class="insight" style="margin-top:12px">El <strong>77.9%</strong> sintió empatía y lo considera importante para su bienestar.</div>
+    </div>
+    <div class="card card-teal fade-in">
+      <div class="card-title">🙏 Respeto a la dignidad del paciente</div>
+      <div class="chart-wrap"><canvas id="chart-dignidad"></canvas></div>
+      <div class="insight teal" style="margin-top:12px"><strong>78.7%</strong> siente que su dignidad fue respetada (siempre o la mayor parte del tiempo).</div>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">📊 Notas promedio al trato humano (escala 1–7) — Pacientes vs Especialistas</div>
+    <table class="likert-table">
+      <thead>
+        <tr>
+          <th>Categoría</th>
+          <th>Nota Pacientes</th>
+          <th>Nota Especialistas</th>
+          <th>Diferencia</th>
+          <th>Comparación visual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Médicos Oncológicos</td>
+          <td><span class="score-badge score-high">5.94</span></td>
+          <td><span class="score-badge score-high">5.65</span></td>
+          <td style="color:var(--teal);font-size:12px">+0.29</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:85px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:81px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>Médicos No Oncológicos ⚠️</td>
+          <td><span class="score-badge score-high">5.66</span></td>
+          <td><span class="score-badge score-mid">4.55</span></td>
+          <td style="color:var(--accent);font-size:12px;font-weight:600">+1.11 *</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:81px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:65px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>Enfermeros</td>
+          <td><span class="score-badge score-high">6.07</span></td>
+          <td><span class="score-badge score-high">5.95</span></td>
+          <td style="color:var(--teal);font-size:12px">+0.12</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:87px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:85px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>TENS</td>
+          <td><span class="score-badge score-high">6.14</span></td>
+          <td><span class="score-badge score-high">5.70</span></td>
+          <td style="color:var(--teal);font-size:12px">+0.44</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:88px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:81px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>Auxiliares/Guardias</td>
+          <td><span class="score-badge score-high">5.93</span></td>
+          <td><span class="score-badge score-high">5.47</span></td>
+          <td style="color:var(--teal);font-size:12px">+0.46</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:85px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:78px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>Administrativos</td>
+          <td><span class="score-badge score-mid">5.38</span></td>
+          <td><span class="score-badge score-mid">4.74</span></td>
+          <td style="color:var(--accent);font-size:12px">+0.64</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:77px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:68px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>FONASA/Isapre ⚠️</td>
+          <td><span class="score-badge score-mid">4.95</span></td>
+          <td><span class="score-badge score-low">3.45</span></td>
+          <td style="color:var(--accent);font-size:12px;font-weight:600">+1.50 **</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:71px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:49px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+        <tr>
+          <td>Proceso Completo</td>
+          <td><span class="score-badge score-high">5.53</span></td>
+          <td><span class="score-badge score-mid">4.79</span></td>
+          <td style="color:var(--accent);font-size:12px">+0.74</td>
+          <td><div class="compare-bar"><div class="cbar cbar-p" style="width:79px"></div><span style="color:var(--muted)">p</span></div><div class="compare-bar"><div class="cbar cbar-e" style="width:68px"></div><span style="color:var(--muted)">e</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="footnote">* p=0.0017 · ** p=0.0008 · ⚠️ diferencia estadísticamente significativa (t-test)</p>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: COMPARATIVO ═══════════════ -->
+<div id="tab-comparativo" class="tab-panel">
+  <p class="section-title">Puntos ciegos: Pacientes vs Especialistas</p>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">📊 Resumen de diferencias estadísticas (prueba Chi-cuadrado / t-test)</div>
+    <div class="diff-row">
+      <div class="diff-label">Anticipación del diagnóstico</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.039</div>
+      <span class="diff-chip diff-sig">SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Tiempo para obtener diagnóstico final</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.000185</div>
+      <span class="diff-chip diff-sig">MUY SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Claridad sobre pasos post-diagnóstico</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.0000134</div>
+      <span class="diff-chip diff-sig">MUY SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Tiempo diagnóstico → inicio tratamiento</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.0598</div>
+      <span class="diff-chip diff-border">TENDENCIA</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Factor principal para inicio de tratamiento</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.00191</div>
+      <span class="diff-chip diff-sig">SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Barreras para obtener tratamiento</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.00186</div>
+      <span class="diff-chip diff-sig">SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Dificultades por etapa de atención</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.2525</div>
+      <span class="diff-chip diff-ok">SIN DIFERENCIA</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Políticas públicas (percepciones) — 5 preg.</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p >0.05</div>
+      <span class="diff-chip diff-ok">SIN DIFERENCIA</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Empatía de equipos de salud</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.3976</div>
+      <span class="diff-chip diff-ok">SIN DIFERENCIA</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Respeto a la dignidad del paciente</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.00435</div>
+      <span class="diff-chip diff-sig">SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Nota a médicos no oncológicos (t-test)</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.0017</div>
+      <span class="diff-chip diff-sig">SIGNIFICATIVO</span>
+    </div>
+    <div class="diff-row">
+      <div class="diff-label">Nota a FONASA/Isapre (t-test)</div>
+      <div style="text-align:right;font-size:11px;color:var(--muted)">p=0.0008</div>
+      <span class="diff-chip diff-sig">MUY SIGNIFICATIVO</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title">🕐 Comparativo: Tiempo para diagnóstico</div>
+      <div class="chart-wrap-lg"><canvas id="chart-comp-dx"></canvas></div>
+      <div class="insight" style="margin-top:12px">Pacientes creen ser diagnosticados más rápido de lo que estiman los especialistas. <strong>40% de pacientes dice &lt;1 mes vs 5% de especialistas.</strong></div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">🚧 Comparativo: Barreras al tratamiento</div>
+      <div class="chart-wrap-lg"><canvas id="chart-comp-barreras"></canvas></div>
+      <div class="insight" style="margin-top:12px"><strong>Especialistas sobreestiman</strong> la falta de cobertura como barrera (30.8%) vs pacientes (9.1%).</div>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">🔍 Diagnóstico inesperado: 87% pacientes vs 65% especialistas</div>
+    <div class="grid-2">
+      <div>
+        <div class="chart-wrap"><canvas id="chart-comp-anticip"></canvas></div>
+      </div>
+      <div>
+        <div class="insight" style="margin-top:8px">Los especialistas perciben un <strong>mayor nivel de sospecha previa</strong> en los pacientes (35%) respecto a lo que los propios pacientes reportan (11%).</div>
+        <div class="insight" style="margin-top:8px">Esta diferencia es estadísticamente significativa (<strong>p=0.039</strong>) y puede afectar el diseño de programas de detección temprana.</div>
+        <div class="insight gold" style="margin-top:8px">Implicación: <strong>los especialistas podrían subestimar el factor sorpresa</strong> del diagnóstico y la necesidad de soporte psicológico inmediato.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: TEXTO ═══════════════ -->
+<div id="tab-texto" class="tab-panel">
+  <p class="section-title">Análisis de respuestas abiertas</p>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">🏷 Clusters temáticos (clusterización Tf-idf)</div>
+    <div class="cluster-grid">
+      <div class="cluster-tag">Otros <span class="ct-count">466</span></div>
+      <div class="cluster-tag">Tratamiento <span class="ct-count">75</span></div>
+      <div class="cluster-tag">Atención <span class="ct-count">59</span></div>
+      <div class="cluster-tag">Salud <span class="ct-count">55</span></div>
+      <div class="cluster-tag">Listas de espera <span class="ct-count">31</span></div>
+      <div class="cluster-tag">Cobertura <span class="ct-count">27</span></div>
+      <div class="cluster-tag">Demora/Tiempo <span class="ct-count">22</span></div>
+      <div class="cluster-tag">Sistemas de salud <span class="ct-count">42</span></div>
+      <div class="cluster-tag">Tipos de cáncer <span class="ct-count">17</span></div>
+      <div class="cluster-tag">Rol del Estado <span class="ct-count">16</span></div>
+      <div class="cluster-tag">Vida <span class="ct-count">21</span></div>
+      <div class="cluster-tag">Muerte <span class="ct-count">20</span></div>
+    </div>
+    <p class="footnote" style="margin-top:12px">Método: Tf-idf con tokens y bigramas + K-means (k=12). Se excluyeron "cáncer" y "paciente". El 55% cae en "Otros" por variabilidad textual natural.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card fade-in">
+      <div class="card-title">📈 Distribución de clusters (excluyendo "Otros")</div>
+      <div class="chart-wrap-lg"><canvas id="chart-clusters"></canvas></div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title">🔗 Dependencias más frecuentes por palabra clave</div>
+      <div style="margin-top:8px">
+        <div style="margin-bottom:16px">
+          <div style="font-size:11px;color:var(--accent);font-weight:600;margin-bottom:6px">TRATAMIENTO</div>
+          <div class="stat-bar-group">
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>oportuno</span><span>10</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--accent)"></div></div></div>
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>mejor</span><span>7</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:70%;background:var(--accent)"></div></div></div>
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>examen / región</span><span>5/4</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:50%;background:var(--accent)"></div></div></div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:11px;color:var(--teal);font-weight:600;margin-bottom:6px">SALUD</div>
+          <div class="stat-bar-group">
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>mental</span><span>11</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--teal)"></div></div></div>
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>público</span><span>9</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:82%;background:var(--teal)"></div></div></div>
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>oncológico</span><span>3</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:27%;background:var(--teal)"></div></div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--gold);font-weight:600;margin-bottom:6px">ATENCIÓN</div>
+          <div class="stat-bar-group">
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>oportuna / rápida</span><span>5/3</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:83%;background:var(--gold)"></div></div></div>
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>mejor / pública</span><span>5/5</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:83%;background:var(--gold)"></div></div></div>
+            <div class="stat-bar-item"><div class="stat-bar-header"><span>personalizada</span><span>2</span></div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:33%;background:var(--gold)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">💬 Temas emergentes no capturados por clusters principales</div>
+    <div class="grid-3" style="gap:12px;margin-top:8px">
+      <div class="insight">🏗 <strong>Infraestructura:</strong> "más infraestructura en regiones"</div>
+      <div class="insight teal">🧠 <strong>Salud mental:</strong> "apoyo psicológico para sobrellevar el cáncer"</div>
+      <div class="insight gold">👶 <strong>Edad como barrera:</strong> "pacientes infantiles no pueden acceder a inmunoterapia"</div>
+      <div class="insight">💊 <strong>Medicamentos AUGE:</strong> "incluir medicamentos que logran calidad de vida como el akynzeo"</div>
+      <div class="insight teal">🤝 <strong>Humanización:</strong> "capacitación del personal en humanización del cuidado"</div>
+      <div class="insight gold">🩺 <strong>Seguimiento:</strong> "mejorar el seguimiento de los pacientes"</div>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-bottom:20px">
+    <div class="card-title">📰 Correlaciones relevantes identificadas en el análisis cuantitativo</div>
+    <div class="grid-2" style="gap:16px;margin-top:8px">
+      <div class="insight teal"><strong>Satisfacción general más correlacionada con:</strong><br>Administrativos (r=0.63) · Médicos No Oncológicos (r=0.61) · Médicos Oncológicos (r=0.60) · FONASA/Isapre (r=0.57)</div>
+      <div class="insight"><strong>Dignidad percibida:</strong> Correlación positiva moderada con Médicos No Oncológicos (r≈0.29) y negativa con edad (r≈-0.15). El género y situación laboral no son significativos.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+const C = (id) => document.getElementById(id).getContext('2d');
+const ACC   = '#e84b6a';
+const TEAL  = '#2ec4b6';
+const GOLD  = '#f5c842';
+const BLUE  = '#4b7be5';
+const GRAY  = '#5a6a8a';
+const MUTED = '#7a8aaa';
+
+const DFONT = { family: "'DM Sans', sans-serif", size: 11, color: '#7a8aaa' };
+const LEGEND_DEF = { labels: { color: '#c9d0e2', font: { family: "'DM Sans', sans-serif", size: 11 }, boxWidth: 10, padding: 12 } };
+
+const BASE_OPT = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: LEGEND_DEF, tooltip: { backgroundColor: '#192240', titleColor:'#fff', bodyColor:'#c9d0e2', borderColor:'rgba(255,255,255,0.1)', borderWidth:1 } },
+  scales: {
+    x: { ticks: { color: MUTED, font: DFONT }, grid: { color: 'rgba(255,255,255,0.04)' } },
+    y: { ticks: { color: MUTED, font: DFONT }, grid: { color: 'rgba(255,255,255,0.04)' } }
+  }
+};
+
+function doughnut(id, labels, data, colors, cutout='65%') {
+  new Chart(C(id), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#141e35', borderWidth: 2, hoverOffset: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout,
+      plugins: { legend: LEGEND_DEF, tooltip: { backgroundColor: '#192240', titleColor:'#fff', bodyColor:'#c9d0e2' } }
+    }
+  });
+}
+
+function hbar(id, labels, datasets, opts={}) {
+  new Chart(C(id), {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...BASE_OPT, indexAxis: 'y',
+      plugins: { ...BASE_OPT.plugins, legend: { ...LEGEND_DEF, display: opts.legend ?? false } },
+      scales: {
+        x: { ...BASE_OPT.scales.x, beginAtZero: true, max: opts.max },
+        y: { ...BASE_OPT.scales.y, ticks: { color: MUTED, font: { family:"'DM Sans',sans-serif", size:11 } } }
+      }
+    }
+  });
+}
+
+function vbar(id, labels, datasets, opts={}) {
+  new Chart(C(id), {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...BASE_OPT,
+      plugins: { ...BASE_OPT.plugins, legend: { ...LEGEND_DEF, display: opts.legend ?? false } },
+      scales: {
+        x: { ...BASE_OPT.scales.x },
+        y: { ...BASE_OPT.scales.y, beginAtZero: true, max: opts.max }
+      }
+    }
+  });
+}
+
+// ─── CHARTS: PERFIL ─────────────────────────────────────────────────────────
+doughnut('chart-genero', ['Femenino','Masculino','No responde'], [114,12,1], [ACC, TEAL, GRAY]);
+doughnut('chart-salud', ['FONASA','ISAPRE','DIPRECA','FFAA','Otro/NR'], [94,27,2,1,3], [TEAL, BLUE, GOLD, '#9b8fcf', GRAY]);
+doughnut('chart-empleo', ['Sí tiene empleo','No tiene empleo','No responde'], [79,46,2], [GOLD, ACC, GRAY]);
+
+vbar('chart-ingresos',
+  ['$0–350k','350k–478k','478k–580k','580k–700k','700k–800k','800k–980k','980k–1.2M','1.2M–1.4M','1.4M–2.1M','2.1M–3.5M','>3.5M','NR'],
+  [{ label:'Respuestas', data:[17,16,20,9,7,7,8,5,10,8,6,14], backgroundColor: TEAL, borderRadius: 3 }],
+  { legend: false, max: 25 }
+);
+
+hbar('chart-regiones',
+  ['No responde','Metropolitana','O\'Higgins','Valparaíso','Biobío','Maule','Magallanes','Coquimbo','Otras'],
+  [{ label:'Encuestados', data:[24,23,21,16,9,7,6,5,16], backgroundColor: ACC, borderRadius:3 }],
+  { legend: false, max: 30 }
+);
+
+// ─── CHARTS: DIAGNÓSTICO ────────────────────────────────────────────────────
+doughnut('chart-anticipacion',
+  ['Fue inesperado','Tenía sospecha','NR/NS'],
+  [110,14,3],
+  [ACC, TEAL, GRAY]
+);
+
+doughnut('chart-primera-atencion',
+  ['Clínica','Hospital','CESFAM','Posta','Otro/NR'],
+  [58,31,23,4,11],
+  [TEAL, BLUE, GOLD, '#9b8fcf', GRAY]
+);
+
+doughnut('chart-etapa',
+  ['Tratamiento','Seguimiento','Recuperación','Otro/NS/NR','Pre-Dx'],
+  [54,36,22,13,2],
+  [ACC, TEAL, GOLD, GRAY, BLUE]
+);
+
+vbar('chart-tiempo-dx',
+  ['< 1 mes','< 3 meses','< 6 meses','< 1 año','> 1 año','NS/NR'],
+  [{ label:'Pacientes', data:[51,39,15,10,6,6], backgroundColor: TEAL, borderRadius:3 }],
+  { legend: false }
+);
+
+vbar('chart-antiguedad',
+  ['< 1 mes','1–3 meses','3–6 meses','6–9 meses','9m–1año','> 1 año','NS/NR'],
+  [{ label:'Respuestas', data:[0,1,4,11,13,84,14], backgroundColor: GOLD, borderRadius:3 }],
+  { legend: false }
+);
+
+doughnut('chart-examenes-region',
+  ['Sí disponibles','No disponibles','NS'],
+  [81,44,2],
+  [TEAL, ACC, GRAY]
+);
+
+doughnut('chart-examenes-sistema',
+  ['Sí disponibles','No disponibles','NS/NR'],
+  [81,39,7],
+  [TEAL, ACC, GRAY]
+);
+
+doughnut('chart-claridad',
+  ['Sí, claros','No claros','NS'],
+  [91,33,2],
+  [TEAL, ACC, GRAY]
+);
+
+// ─── CHARTS: TRATAMIENTO ────────────────────────────────────────────────────
+vbar('chart-tiempo-tto',
+  ['< 1 mes','< 3 meses','< 6 meses','< 1 año','> 1 año','NS/NR'],
+  [{ label:'Pacientes', data:[31,54,27,8,4,3], backgroundColor: ACC, borderRadius:3 }],
+  { legend: false }
+);
+
+hbar('chart-factor-inicio',
+  ['Otros','NS','Problemas red salud','Problemas financ.','No tuve problema','No responde'],
+  [{ label:'Respuestas', data:[39,21,40,22,10,5], backgroundColor: [GRAY,MUTED,ACC,GOLD,TEAL,GRAY], borderRadius:3 }],
+  { legend: false, max: 50 }
+);
+
+hbar('chart-barreras',
+  ['Trat. fuera de región','Derivación especialista','Trat. sin cobertura','Cond. salud impide','Desconocimiento tto.','No responde','NS'],
+  [{ label:'Frecuencia', data:[29,22,13,7,9,7,16], backgroundColor: ACC, borderRadius:3 }],
+  { legend: false, max: 45 }
+);
+
+hbar('chart-dificultades',
+  ['Pre-Diagnóstico','Tratamiento','Diagnóstico','Seguimiento','Recuperación','NS/NR/Otro'],
+  [{ label:'Selecciones', data:[42,41,23,16,11,31], backgroundColor: [ACC,GOLD,TEAL,BLUE,'#9b8fcf',GRAY], borderRadius:3 }],
+  { legend: false, max: 55 }
+);
+
+doughnut('chart-dual-sistema',
+  ['Sí, usó ambos','No','NS'],
+  [82,44,1],
+  [ACC, TEAL, GRAY]
+);
+
+doughnut('chart-mejor-atencion',
+  ['Privado','No hubo diferencia','Público','NS/NR'],
+  [43,26,9,4],
+  [BLUE, TEAL, GOLD, GRAY]
+);
+
+hbar('chart-dim-atencion',
+  ['Rapidez atención','Calidad atención médica','Calidez general','Infraestructura','Hotelería','Otro'],
+  [{ label:'Selecciones', data:[39,23,18,14,4,4], backgroundColor: TEAL, borderRadius:3 }],
+  { legend: false, max: 45 }
+);
+
+// ─── CHARTS: PERCEPCIÓN ─────────────────────────────────────────────────────
+doughnut('chart-pol1',
+  ['No','Parcialmente','Sí','NS/NR'],
+  [75,32,11,9],
+  [ACC, GOLD, TEAL, GRAY]
+);
+
+doughnut('chart-pol2',
+  ['No','Parcialmente','Sí','NS/NR'],
+  [60,56,5,6],
+  [ACC, GOLD, TEAL, GRAY]
+);
+
+doughnut('chart-marginacion',
+  ['Sí marginado','Parcialmente','No','NS/No importa'],
+  [68,29,20,10],
+  [ACC, GOLD, TEAL, GRAY]
+);
+
+doughnut('chart-participacion',
+  ['Sí, saben lo que es padecer cáncer','Sí, pero con preparación','No, profesionales saben','No, suficiente con la enfermedad','NS/NR'],
+  [74,34,8,6,5],
+  [TEAL, BLUE, GRAY, MUTED, '#2a3350']
+);
+
+doughnut('chart-aportar',
+  ['Sí y me gustaría','Sí, sin tiempo','No sabría cómo','No me siento escuchada','No/NR'],
+  [83,22,10,9,3],
+  [TEAL, BLUE, GRAY, GOLD, MUTED]
+);
+
+doughnut('chart-empatia',
+  ['Sí e importante','No e importante','Sí no importante','No relevante/NR'],
+  [99,22,3,3],
+  [TEAL, ACC, GOLD, GRAY]
+);
+
+doughnut('chart-dignidad',
+  ['Sí','Sí, mayor parte','Solo en ocasiones','No','NR'],
+  [49,51,18,8,1],
+  [TEAL, BLUE, GOLD, ACC, GRAY]
+);
+
+// ─── CHARTS: COMPARATIVO ────────────────────────────────────────────────────
+new Chart(C('chart-comp-dx'), {
+  type: 'bar',
+  data: {
+    labels: ['< 1 mes','< 3 meses','< 6 meses','< 1 año','> 1 año'],
+    datasets: [
+      { label: 'Pacientes (%)', data:[40.16,30.71,11.81,7.87,4.72], backgroundColor: TEAL, borderRadius:3 },
+      { label: 'Especialistas (%)', data:[5,25,25,40,5], backgroundColor: ACC, borderRadius:3 }
+    ]
+  },
+  options: { ...BASE_OPT, plugins: { ...BASE_OPT.plugins, legend: { ...LEGEND_DEF, display:true } }, scales: { ...BASE_OPT.scales, y: { ...BASE_OPT.scales.y, beginAtZero:true, max:50 } } }
+});
+
+new Chart(C('chart-comp-barreras'), {
+  type: 'bar',
+  data: {
+    labels: ['Fuera de región','Derivación esp.','Sin cobertura','Cond. salud','Desconocim.'],
+    datasets: [
+      { label: 'Pacientes (%)', data:[15.38,13.99,9.09,4.90,6.29], backgroundColor: TEAL, borderRadius:3 },
+      { label: 'Especialistas (%)', data:[17.95,12.82,30.77,12.82,2.56], backgroundColor: ACC, borderRadius:3 }
+    ]
+  },
+  options: { ...BASE_OPT, plugins: { ...BASE_OPT.plugins, legend: { ...LEGEND_DEF, display:true } }, scales: { ...BASE_OPT.scales, y: { ...BASE_OPT.scales.y, beginAtZero:true, max:35 } } }
+});
+
+new Chart(C('chart-comp-anticip'), {
+  type: 'bar',
+  data: {
+    labels: ['Fue inesperado','Tenía sospecha'],
+    datasets: [
+      { label: 'Pacientes (%)', data:[86.6,11.0], backgroundColor: TEAL, borderRadius:4 },
+      { label: 'Especialistas (%)', data:[65,35], backgroundColor: ACC, borderRadius:4 }
+    ]
+  },
+  options: { ...BASE_OPT, plugins: { ...BASE_OPT.plugins, legend: { ...LEGEND_DEF, display:true } }, scales: { ...BASE_OPT.scales, y: { ...BASE_OPT.scales.y, beginAtZero:true, max:100 } } }
+});
+
+// ─── CHART: CLUSTERS ────────────────────────────────────────────────────────
+hbar('chart-clusters',
+  ['Tratamiento','Atención','Salud','Sistemas de salud','Listas de espera','Cobertura','Vida','Muerte','Demora','Tipos de cáncer','Rol del Estado'],
+  [{ label:'Observaciones', data:[75,59,55,42,31,27,21,20,22,17,16], backgroundColor: [ACC,TEAL,GOLD,BLUE,'#9b8fcf',ACC,TEAL,GRAY,GOLD,BLUE,MUTED], borderRadius:3 }],
+  { legend: false, max: 85 }
+);
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  animateFades();
+}
+
+function animateFades() {
+  document.querySelectorAll('.fade-in').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), i * 60);
+  });
+}
+animateFades();
+</script>
+</body>
+</html>
